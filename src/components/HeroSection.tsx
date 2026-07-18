@@ -1,99 +1,222 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import Image from 'next/image';
+import Link from 'next/link';
+
+import {
+  motion,
+  useScroll,
+  useTransform,
+  type Variants,
+} from 'framer-motion';
+
+import {
+  ArrowRight,
+  ChevronDown,
+  Mail,
+  Sparkles,
+} from 'lucide-react';
+
 import styles from '@/styles/components/HeroSection.module.css';
 
+const containerVariants: Variants = {
+  hidden: {
+    opacity: 0,
+  },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+      delayChildren: 0.15,
+    },
+  },
+};
+
+const itemVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 40,
+  },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+    },
+  },
+};
+
 export default function HeroSection() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [scrollY, setScrollY] = useState(0);
+  const { scrollY } = useScroll();
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
+  const backgroundY = useTransform(
+    scrollY,
+    [0, 1200],
+    [0, 250]
+  );
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.3,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8 },
-    },
-  };
+  const photoY = useTransform(
+    scrollY,
+    [0, 1200],
+    [0, -50]
+  );
 
   return (
-    <section className={styles.hero} ref={ref}>
-      <motion.div 
+    <section
+      id="home"
+      className={styles.hero}
+    >
+      {/* Background */}
+
+      <motion.div
+        aria-hidden="true"
         className={styles.background}
-        style={{ y: scrollY * 0.5 }}
+        style={{
+          y: backgroundY,
+        }}
       >
-        <div className={styles.gradient}></div>
-        <div className={styles.texture}></div>
+        <div className={styles.gradient} />
+        <div className={styles.grid} />
+        <div className={styles.noise} />
+
+        <div className={styles.blurOne} />
+        <div className={styles.blurTwo} />
       </motion.div>
 
       <motion.div
-        className={styles.content}
+        className={styles.container}
         variants={containerVariants}
         initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: '-100px' }}
+        animate="show"
       >
-        <motion.div variants={itemVariants} className={styles.photoFrame}>
-          <div className={styles.frameDecoration}></div>
-          <div className={styles.frameInner}>
-            <img src="/profile.jpg" alt="Gustavo Barraza" className={styles.profilePhoto} />
-          </div>
-          <div className={styles.frameDecoration}></div>
-        </motion.div>
-
-        <motion.div variants={itemVariants} className={styles.titleWrapper}>
-          <h1 className={styles.title}>
-            Gustavo Barraza <br />
-            <span className={styles.highlight}>Desarrollador Frontend</span>
-          </h1>
-        </motion.div>
-
-        <motion.p variants={itemVariants} className={styles.subtitle}>
-          Creando experiencias web de lujo mediante React, Next.js y TypeScript
-        </motion.p>
-
-        <motion.div variants={itemVariants} className={styles.cta}>
-          <button className={styles.primaryButton}>Explorar Proyectos</button>
-          <button className={styles.secondaryButton}>Contactar</button>
-        </motion.div>
+        {/* Badge */}
 
         <motion.div
           variants={itemVariants}
-          className={styles.scroll}
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
+          className={styles.badge}
         >
-          <span>Desplaza para descubrir</span>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path
-              d="M12 5v14m0 0l-7-7m7 7l7-7"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          <Sparkles size={15} />
+
+          <span>
+            Disponible para nuevos proyectos
+          </span>
+        </motion.div>
+
+        {/* Avatar */}
+
+        <motion.div
+          className={styles.avatarWrapper}
+          style={{
+            y: photoY,
+          }}
+          variants={itemVariants}
+        >
+          <div className={styles.avatarGlow} />
+
+          <div className={styles.avatar}>
+            <Image
+              src="/profile.jpg"
+              alt="Fotografía de Gustavo Barraza"
+              width={420}
+              height={420}
+              priority
+              className={styles.image}
             />
-          </svg>
+          </div>
+        </motion.div>
+
+        {/* Heading */}
+
+        <motion.div
+          variants={itemVariants}
+          className={styles.heading}
+        >
+          <p className={styles.hello}>
+            Hola, soy
+          </p>
+
+          <h1 className={styles.title}>
+            Gustavo Barraza
+          </h1>
+
+          <h2 className={styles.role}>
+            Creative Developer
+          </h2>
+        </motion.div>
+
+        {/* Description */}
+
+        <motion.p
+          variants={itemVariants}
+          className={styles.description}
+        >
+          Desarrollo experiencias digitales modernas,
+          rápidas y elegantes combinando diseño,
+          rendimiento y código limpio con tecnologías
+          como React, Next.js y TypeScript.
+        </motion.p>
+
+                {/* Tech Stack */}
+
+        <motion.ul
+          variants={itemVariants}
+          className={styles.techStack}
+          aria-label="Tecnologías principales"
+        >
+          {[
+            'React',
+            'Next.js',
+            'TypeScript',
+            'Node.js',
+            'Tailwind CSS',
+          ].map((tech) => (
+            <li key={tech} className={styles.techItem}>
+              {tech}
+            </li>
+          ))}
+        </motion.ul>
+
+        {/* Buttons */}
+
+        <motion.div
+          variants={itemVariants}
+          className={styles.actions}
+        >
+          <Link
+            href="#projects"
+            className={styles.primaryButton}
+          >
+            Ver proyectos
+
+            <ArrowRight size={18} />
+          </Link>
+
+          <Link
+            href="#contact"
+            className={styles.secondaryButton}
+          >
+            <Mail size={18} />
+
+            Hablemos
+          </Link>
+        </motion.div>
+
+        {/* Scroll Indicator */}
+
+        <motion.div
+          className={styles.scroll}
+          animate={{
+            y: [0, 8, 0],
+          }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            repeatType: 'loop',
+          }}
+        >
+          <span>Desliza para descubrir</span>
+
+          <ChevronDown size={22} />
         </motion.div>
       </motion.div>
     </section>
