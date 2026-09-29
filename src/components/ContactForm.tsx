@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import styles from '@/styles/components/ContactForm.module.css';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 interface FormErrors {
   name?: string;
@@ -17,7 +16,7 @@ const FORMSPREE_ENDPOINT =
   process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/xeojdnyl';
 
 export default function ContactForm() {
-  const { ref, isVisible } = useScrollReveal();
+  const reduceMotion = useReducedMotion();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -148,7 +147,7 @@ export default function ContactForm() {
         setStatus('error');
         setTimeout(() => setStatus('idle'), 3000);
       }
-    } catch (error) {
+    } catch {
       setStatus('error');
       setTimeout(() => setStatus('idle'), 3000);
     }
@@ -172,24 +171,29 @@ export default function ContactForm() {
   };
 
   return (
-    <section className={styles.contact} ref={ref}>
-      <div className={styles.container}>
+    <section className={`${styles.contact} contact-section`} id="contact">
+      <div className={`${styles.container} contact-container`}>
         <motion.div
-          className={styles.header}
-          initial={{ opacity: 0, y: -20 }}
+          className={`${styles.header} contact-heading`}
+          initial={reduceMotion ? false : { opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: reduceMotion ? 0 : 0.6 }}
           viewport={{ once: true }}
         >
           <h2>Ponte en Contacto</h2>
           <p>Envíame un mensaje y nos conectaremos pronto</p>
+          <div className={styles.contactLinks} aria-label="Otros medios de contacto">
+            <a href="mailto:barrazagustavo439@gmail.com">Email ↗</a>
+            <a href="https://github.com/GustavoBarraza" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a href="https://www.linkedin.com/in/gustavo-barraza-estrada/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          </div>
         </motion.div>
 
         <motion.form
-          className={styles.form}
+          className={`${styles.form} contact-form`}
           onSubmit={handleSubmit}
           variants={containerVariants}
-          initial="hidden"
+          initial={reduceMotion ? false : 'hidden'}
           whileInView="visible"
           viewport={{ once: true, margin: '-100px' }}
         >
@@ -208,14 +212,9 @@ export default function ContactForm() {
             />
           </div>
 
-          <motion.div variants={itemVariants} className={styles.formGroup}>
+          <motion.div variants={itemVariants} className={`${styles.formGroup} contact-group`}>
             <label htmlFor="name">Nombre</label>
-            <motion.div
-              className={styles.inputWrapper}
-              animate={{
-                borderColor: errors.name && touched.name ? '#ef4444' : '#d4af37',
-              }}
-            >
+            <motion.div className={`${styles.inputWrapper} contact-input-wrapper ${errors.name && touched.name ? styles.inputErrorWrapper : ''}`}>
               <input
                 type="text"
                 id="name"
@@ -224,13 +223,16 @@ export default function ContactForm() {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="Tu nombre completo"
-                className={errors.name && touched.name ? styles.inputError : ''}
+                className={`contact-input ${errors.name && touched.name ? styles.inputError : ''}`}
+                aria-invalid={Boolean(errors.name && touched.name)}
+                aria-describedby={errors.name && touched.name ? 'name-error' : undefined}
               />
             </motion.div>
             <AnimatePresence>
               {errors.name && touched.name && (
                 <motion.p
                   className={styles.errorMessage}
+                  id="name-error"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -241,14 +243,9 @@ export default function ContactForm() {
             </AnimatePresence>
           </motion.div>
 
-          <motion.div variants={itemVariants} className={styles.formGroup}>
+          <motion.div variants={itemVariants} className={`${styles.formGroup} contact-group`}>
             <label htmlFor="email">Email</label>
-            <motion.div
-              className={styles.inputWrapper}
-              animate={{
-                borderColor: errors.email && touched.email ? '#ef4444' : '#d4af37',
-              }}
-            >
+            <motion.div className={`${styles.inputWrapper} contact-input-wrapper ${errors.email && touched.email ? styles.inputErrorWrapper : ''}`}>
               <input
                 type="email"
                 id="email"
@@ -257,13 +254,16 @@ export default function ContactForm() {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="tu@email.com"
-                className={errors.email && touched.email ? styles.inputError : ''}
+                className={`contact-input ${errors.email && touched.email ? styles.inputError : ''}`}
+                aria-invalid={Boolean(errors.email && touched.email)}
+                aria-describedby={errors.email && touched.email ? 'email-error' : undefined}
               />
             </motion.div>
             <AnimatePresence>
               {errors.email && touched.email && (
                 <motion.p
                   className={styles.errorMessage}
+                  id="email-error"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -274,14 +274,9 @@ export default function ContactForm() {
             </AnimatePresence>
           </motion.div>
 
-          <motion.div variants={itemVariants} className={styles.formGroup}>
+          <motion.div variants={itemVariants} className={`${styles.formGroup} ${styles.messageGroup} contact-group contact-message-group`}>
             <label htmlFor="message">Mensaje</label>
-            <motion.div
-              className={styles.inputWrapper}
-              animate={{
-                borderColor: errors.message && touched.message ? '#ef4444' : '#d4af37',
-              }}
-            >
+            <motion.div className={`${styles.inputWrapper} contact-input-wrapper ${errors.message && touched.message ? styles.inputErrorWrapper : ''}`}>
               <textarea
                 id="message"
                 name="message"
@@ -290,13 +285,16 @@ export default function ContactForm() {
                 onBlur={handleBlur}
                 placeholder="Cuéntame sobre tu proyecto..."
                 rows={6}
-                className={errors.message && touched.message ? styles.inputError : ''}
+                className={`contact-input contact-textarea ${errors.message && touched.message ? styles.inputError : ''}`}
+                aria-invalid={Boolean(errors.message && touched.message)}
+                aria-describedby={errors.message && touched.message ? 'message-error' : undefined}
               />
             </motion.div>
             <AnimatePresence>
               {errors.message && touched.message && (
                 <motion.p
                   className={styles.errorMessage}
+                  id="message-error"
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -307,17 +305,17 @@ export default function ContactForm() {
             </AnimatePresence>
           </motion.div>
 
-          <motion.div variants={itemVariants} className={styles.buttonWrapper}>
+          <motion.div variants={itemVariants} className={`${styles.buttonWrapper} contact-button-wrapper`}>
             <button
               type="submit"
               disabled={status === 'loading' || Object.keys(errors).length > 0}
-              className={styles.submitButton}
+              className={`${styles.submitButton} contact-submit`}
             >
               {status === 'loading' && (
                 <>
                   <motion.span
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 1, repeat: Infinity }}
+                    animate={reduceMotion ? undefined : { rotate: 360 }}
+                    transition={reduceMotion ? { duration: 0 } : { duration: 1, repeat: Infinity }}
                     style={{ display: 'inline-block', marginRight: '8px' }}
                   >
                     ⚙️
@@ -334,8 +332,9 @@ export default function ContactForm() {
           <AnimatePresence>
             {status === 'success' && (
               <motion.div
-                className={styles.successBox}
-                initial={{ opacity: 0, y: 10 }}
+                className={`${styles.successBox} contact-success`}
+                role="status"
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
               >
@@ -350,8 +349,9 @@ export default function ContactForm() {
             )}
             {status === 'error' && (
               <motion.div
-                className={styles.errorBox}
-                initial={{ opacity: 0, y: 10 }}
+                className={`${styles.errorBox} contact-error`}
+                role="alert"
+                initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
               >

@@ -1,144 +1,52 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import styles from '@/styles/components/ProjectGallery.module.css';
-
-interface Project {
-  id: number;
-  title: string;
-  category: string;
-  description: string;
-  technologies: string[];
-  image: string;
-  link: string;
-}
-
-const projects: Project[] = [
+const projects = [
   {
-    id: 1,
-    title: 'Zona VP',
-    category: 'Comunidad Digital',
-    description:
-      'Plataforma para el grupo de jóvenes de Iglesia Vida Plena Internacional con contenido, eventos y comunidad activa',
-    technologies: ['React', 'TypeScript', 'Next.js'],
-    image: '/projects/zonavp.jpg',
-    link: 'https://zona-vp-olive.vercel.app/',
+    number: '01', title: 'Zona VP', category: 'Comunidad digital',
+    description: 'Plataforma para el grupo de jóvenes de Iglesia Vida Plena Internacional, con contenido, eventos y comunidad activa.',
+    technologies: ['React', 'TypeScript', 'Next.js'], link: 'https://zona-vp-olive.vercel.app/', linkLabel: 'Visitar proyecto',
   },
   {
-    id: 2,
-title: 'Portafolio Ronal Hernández',
-    category: 'Portafolio Personal',
-    description:
-      'Portafolio personal con proyectos y experiencia muralismo y pintura',
-    technologies: ['Next.js', 'TypeScript', 'Framer Motion'],
-    image: '/projects/portafolio.jpg',
-    link: 'https://ronald-hernandez.vercel.app/',
+    number: '02', title: 'Portafolio Ronal Hernández', category: 'Portafolio personal',
+    description: 'Portafolio para presentar proyectos y experiencia en muralismo y pintura.',
+    technologies: ['Next.js', 'TypeScript', 'Framer Motion'], link: 'https://ronald-hernandez.vercel.app/', linkLabel: 'Visitar proyecto',
   },
   {
-    id: 3,
-    title: 'Inventario',
-    category: 'Productividad',
-    description:
-      'Este es un sistema de gestión de inventarios desarrollado con Laravel 12, diseñado para facilitar el control de productos y categorías de manera eficiente.',
-    technologies: ['PHP', 'LARAVEL', 'MongoDb'],
-    image: '/projects/inventario.jpg',
-    link: '#',
-  },
-  {
-    id: 4,
-    title: 'VIHVE+',
-    category: 'Fullstack',
-    description:
-      'VIHVE+ es una aplicacion pensada para personas que viven con VIH, brindando apoyo emocional, recordatorios de medicación, chat comunitario anónimo y estadísticas de adherencia.',
-    technologies: ['HTML', 'CSS', 'JavaScript',],
-    image: '/projects/api.jpg',
-    link: 'https://vivep.vercel.app/#login',
+    number: '03', title: 'Inventario', category: 'Gestión',
+    description: 'Sistema de gestión de inventarios orientado a facilitar el control de productos y categorías.',
+    technologies: ['PHP', 'Laravel 12', 'MongoDB'],
   },
 ];
 
 export default function ProjectGallery() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6 },
-    },
-  };
-
   return (
-    <section className={styles.gallery}>
-      <div className={styles.container}>
-        <motion.div
-          className={styles.header}
-          initial={{ opacity: 0, y: -20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-        >
-          <h2>Galería de Proyectos</h2>
-          <p>Obras maestras del desarrollo frontend</p>
-        </motion.div>
+    <section className="content-section projects-section" id="projects" aria-labelledby="projects-title">
+      <div className="section-wrap">
+        <div className="section-heading projects-heading">
+          <div><span className="eyebrow">Selección de proyectos</span><h2 id="projects-title">Ideas hechas<br />experiencia.</h2></div>
+          <p>Una selección de productos y sitios con su propósito, contexto y herramientas.</p>
+        </div>
 
-        <motion.div
-          className={styles.grid}
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
-        >
-          {projects.map((project) => (
-            <motion.div
-              key={project.id}
-              variants={itemVariants}
-              className={styles.card}
-              whileHover={{ y: -8, boxShadow: '0 20px 60px rgba(212, 175, 55, 0.3)' }}
-            >
-              <div className={styles.imageWrapper}>
-                <img src={project.image} alt={project.title} className={styles.projectImage} />
-                <div className={styles.overlay}>
-                  <span className={styles.category}>{project.category}</span>
-                </div>
-              </div>
+        <article className="featured-project" aria-labelledby="vihve-title">
+          <div className="featured-art" aria-hidden="true"><span>V</span><span>+</span><i /></div>
+          <div className="featured-copy">
+            <p className="project-kicker"><span>Proyecto propio</span><span>Producto digital · Centrado en las personas</span></p>
+            <h3 id="vihve-title">VIHVE<span>+</span></h3>
+            <p className="featured-description">Un proyecto propio de diseño y desarrollo de producto digital centrado en las personas. El caso de estudio se ampliará a medida que avance el proyecto.</p>
+            <div className="project-bottom">
+              <ul className="tech-list" aria-label="Tecnologías">{['HTML', 'CSS', 'JavaScript'].map((item) => <li key={item}>{item}</li>)}</ul>
+              <a className="project-link" href="https://vivep.vercel.app/#login" target="_blank" rel="noopener noreferrer">Abrir proyecto <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
 
-              <div className={styles.content}>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-
-                <div className={styles.technologies}>
-                  {project.technologies.slice(0, 2).map((tech) => (
-                    <span key={tech} className={styles.tech}>
-                      {tech}
-                    </span>
-                  ))}
-                  {project.technologies.length > 2 && (
-                    <span className={styles.more}>+{project.technologies.length - 2}</span>
-                  )}
-                </div>
-
-                <button 
-                  className={styles.link}
-                  onClick={() => window.open(project.link, '_blank')}
-                >
-                  Ver Proyecto <span>→</span>
-                </button>
-              </div>
-
-              <div className={styles.border}></div>
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="project-list">
+          {projects.map((project) => <article className="project-row" key={project.number}>
+            <span className="project-number">{project.number}</span>
+            <div className="project-title"><p className="project-category">{project.category}</p><h3>{project.title}</h3></div>
+            <div className="project-details"><p>{project.description}</p><ul className="tech-list" aria-label={`Tecnologías de ${project.title}`}>{project.technologies.map((tech) => <li key={tech}>{tech}</li>)}</ul></div>
+            <div className="project-action">{project.link ? <a className="project-link" href={project.link} target="_blank" rel="noopener noreferrer">{project.linkLabel} <span aria-hidden="true">↗</span></a> : <span className="project-pending">Enlace por añadir</span>}</div>
+          </article>)}
+        </div>
+        <p className="projects-note">La información se limita a descripciones, tecnologías y enlaces disponibles.</p>
       </div>
     </section>
   );
